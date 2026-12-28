@@ -13,7 +13,7 @@ const router = app.Router()
 router.get("/", async (req, res) => {
   try {
     const page = Number(req.query.page) || 1;
-    const limit = Number(req.query.limit) || 10;
+    const limit = Number(req.query.limit) || 100;
 
     let whereCondition = {};
     if (req.query.search) {
@@ -34,6 +34,7 @@ router.get("/", async (req, res) => {
       where: whereCondition,
       limit,
       offset,
+      order: [["id", "ASC"]],
       include: [
         {
           model: Category,

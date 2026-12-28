@@ -51,13 +51,36 @@ app.use("/api/v1/products", productRoute);
 
 
 
+app.put("/api/v1/categories/:id", async(req, res) => {
+    const id = req.params.id
+    const {name} =req.body;
+    
+    let category = await Category.findByPk(id)
+    if(!category){
+        res.json({
+            message:`Category ID:${id} not found `
+        })
+    }
 
+    category = await Category.update({name},{
+        where:{
+            id:id
+        }
+    })
+    res.json({
+        message:"Category Updated Successfully",
+        data:category
+    })
+
+    
+
+})
 
 app.post("/api/v1/categories", async(req, res) => {
     const name =req.body.name
     const isActive= req.body.isActive
 
-    const created = await Category.create({name, isActive})
+    const created = await Category.create({name})
     res.json({
         message:"Category Created Successfully",
         data:created
@@ -82,15 +105,23 @@ app.get("/api/v1/categories", async(req, res) => {
 })
 
 app.get("/api/v1/products", async(req, res) => {
-    const products = await Product.findAll({
+    try {
+        const products = await Product.findAll({
         include: [{model: Category, as :"category"}],
+        order:[["id", "ASC"]]
         
     });
-
-    res.json({
+        res.json({
         message:"Product Fetched Successfully",
         data: products
-    })
+    });
+        
+    } catch (error) {
+        res.status(500).json({
+            message: "Error fetching products",
+            error: error.message
+        });
+    }
 })
 
 
